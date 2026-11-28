@@ -103,7 +103,7 @@ for (n in seq(1, length(files_to_do))) {
         met[,5] = 400          # CO2 ppm
     } # CO2 present?
     met[,6] = drivers$doy      # day of year
-    met[,7] = 0 # drivers$rainfall_mmday / (24*60*60)  # rainfall (kg.m-2.day-1 -> kg.m-2.s-1)
+    met[,7] = drivers$rainfall_mmday / (24*60*60)  # rainfall (kg.m-2.day-1 -> kg.m-2.s-1)
     if (length(which(names(drivers) == "avg_T_oC")) > 0) {
         # if local average temperature data available use it...
         met[,8] = drivers$avg_T_oC # avg temperature (oC)
@@ -123,14 +123,14 @@ for (n in seq(1, length(files_to_do))) {
     ###
     ## Extract biophysical drivers
     
-    met[,11] = drivers$lai # LAI (m2/m2)
+    met[,11] = pmax(1,drivers$lai) # LAI (m2/m2)
     if (length(which(names(drivers) == "roots")) > 0) {
         # if local average temperature data available use it...
         met[,12] = drivers$root # root C stocks (gC/m2)
     } else {
         # ...if not then assume 1:1 fine root to foliar mass. 
         # NOTE: 80 gC/m2 is global mean leaf carbon per unit leaf area
-        met[,12] = 200#drivers$lai*80 # root C stocks
+        met[,12] = pmax(80,drivers$lai*80) # root C stocks
     }
 
     # Some biogeochemical / biogeophysical parameters
@@ -139,7 +139,7 @@ for (n in seq(1, length(files_to_do))) {
     parameters[2,] = -9999 # min leaf water potential (MPa)
     parameters[3,] = 100   # root biomass needed to reach 50 % depth
     parameters[4,] = 0.5   # max root depth (m)
-    parameters[5,] = 30     # canopy height (m)
+    parameters[5,] = 9     # canopy height (m)
 
     # Load soil textural information
     # c(top_sand,bottom_sand,top_clay,bottom_clay) # provide as %
@@ -190,15 +190,16 @@ plot(states_all$roots_gCm2[1,1,]~seq(1,length(drivers$doy)), ylab="Fine root C",
 plot(states_all$RootDepth_m[1,1,]~seq(1,length(drivers$doy)), ylab="Rooting Depth (m)", xlab="Day of simulation")
 plot(states_all$SurfWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Top soil water (mm)", xlab="Day of simulation")
 plot(states_all$MidWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Mid soil water (mm)", xlab="Day of simulation")
-plot(states_all$DeepWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Deep soil water (mm)", xlab="Day of simulation")
+#plot(states_all$DeepWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Deep soil water (mm)", xlab="Day of simulation")
 plot(states_all$gpp_gCm2day[1,1,]~seq(1,length(drivers$doy)), ylab="GPP", xlab="Day of simulation")
-plot(states_all$ET_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Evapotranspiration", xlab="Day of simulation")
+#plot(states_all$ET_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Evapotranspiration", xlab="Day of simulation")
 plot(states_all$Etrans_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Transpiration", xlab="Day of simulation")
 plot(states_all$Esoil_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Soil evaporation", xlab="Day of simulation")
 plot(states_all$wSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Uptake Weighted Soil Water Potential (MPa)", xlab="Day of simulation")
 plot(states_all$rSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Root Weighted Soil Water Potential (MPa)", xlab="Day of simulation")
 plot(states_all$canopy_water_supply_mmolH2Om2s[1,1,]~seq(1,length(drivers$doy)), ylab="Water supply to canopy (mmolH2Om2s)", xlab="Day of simulation")
-#plot(as.vector(states_all$canopy_water_supply_mmolH2Om2s[1,1,]/states_all$lai_m2m2[1,1,])~seq(1,length(drivers$doy)), ylab="Water supply to canopy per leaf area (mmolH2Om2s/m2m2)", xlab="Day of simulation")
+plot(as.vector(states_all$canopy_water_supply_mmolH2Om2s[1,1,]/states_all$lai_m2m2[1,1,])~seq(1,length(drivers$doy)), ylab="Water supply to canopy per leaf area (mmolH2Om2s/m2m2)", xlab="Day of simulation")
+plot(states_all$gs_demand_supply_ratio[1,1,]~seq(1,length(drivers$doy)), ylab="gs demand:supply (mmolH2Om2s)", xlab="Day of simulation")
 plot(states_all$CiCa[1,1,]~seq(1,length(drivers$doy)), ylab="Ci:Ca", xlab="Day of simulation")
 plot(states_all$Etrans_1st_root_layer_uptake_fraction[1,1,]~seq(1,length(drivers$doy)), ylab="Evapotranspiration fraction from 1st layer", xlab="Day of simulation")
 plot(states_all$Etrans_2nd_root_layer_uptake_fraction[1,1,]~seq(1,length(drivers$doy)), ylab="Evapotranspiration fraction from 2nd layer", xlab="Day of simulation")
