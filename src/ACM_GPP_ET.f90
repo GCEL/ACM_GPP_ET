@@ -473,11 +473,13 @@ module CARBON_MODEL_MOD
                                                     ! here assuming there must be at least twice as much coarse root as there is fine root. 
        call calculate_Rtot(mV)
        ! Pass root~water~soil variables to output variable
-       DIAGS(n,7)  = mV%root_reach       ! Rooting depth (m)
-       DIAGS(n,8)  = mV%wSWP             ! Soil water potential weighted by supply of water
-       DIAGS(n,9)  = mV%rSWP             ! Soil water potential weighted by access water
-       DIAGS(n,10) = mV%Reff             ! Effective hydraulic resistance MPa.s.m2.mmol-1 H20
-       DIAGS(n,14) = mV%total_water_flux ! Total hydraulic flow from roots (mmolH2O.m-2.s-1)
+       DIAGS(n,7)     = mV%root_reach       ! Rooting depth (m)
+       DIAGS(n,8)     = mV%wSWP             ! Soil water potential weighted by supply of water
+       DIAGS(n,9)     = mV%rSWP             ! Soil water potential weighted by access water
+       DIAGS(n,10)    = mV%Reff             ! Effective hydraulic resistance MPa.s.m2.mmol-1 H20
+       DIAGS(n,14)    = mV%total_water_flux ! Total hydraulic flow from roots (mmolH2O.m-2.s-1)
+       DIAGS(n,16:18) = mV%soil_waterfrac(1:nos_soil_layers) ! Volumetric water content of each dynamic soil layer (m3/m3)
+       DIAGS(n,19:21) = mV%SWP(1:nos_soil_layers)            ! Soil water potential (MPa)
 
        ! calculate radiation absorption and estimate stomatal conductance
        call calculate_stomatal_conductance(mV)
@@ -485,6 +487,7 @@ module CARBON_MODEL_MOD
        ! close are we to maxing out supply
        DIAGS(n,6) = (mV%stomatal_conductance  - mV%minimum_conductance) &
                   / (mV%potential_conductance - mV%minimum_conductance)
+
        ! Store the canopy level stomatal conductance (mmolH2O/m2ground/s)
        DIAGS(n,4) = mV%stomatal_conductance
 
@@ -767,7 +770,7 @@ module CARBON_MODEL_MOD
     type(model_working_variables) :: mV
 
     ! local variables
-    double precision :: denom, iWUE_upper!, iWUE_lower
+    double precision :: denom, iWUE_upper, iWUE_lower
     double precision, parameter :: max_gs = 1000d0, &  ! mmolH2O.m-2.s-1 (leaf area)
                                    min_gs = 0.01d0, &  ! mmolH2O.m-2.s-1 (leaf area)
                                    tol_gs = 0.01d0     ! mmolH2O.m-2.s-1 (leaf area)
@@ -811,39 +814,34 @@ module CARBON_MODEL_MOD
         ! are independent of stomatal conductance effects
         call acm_gpp_stage_1(mV)
 
-        ! In all other cases iterate
-        !potential_stomatal_conductance = zbrent('calculate_gs:find_gs_iWUE', &
-        !                                        find_gs_iWUE,minimum_conductance,max_gs*leaf_canopy_light_scaling, &
-        !                                        tol_gs*lai,iWUE_step*0.10d0)
+        ! Intrinsic WUE optimisation
+        ! Check that the water restricted water range brackets the root solution for the bisection
+        iWUE_upper = find_gs_iWUE(mV%potential_conductance, mV) !; iWUE_lower = find_gs_iWUE(min_gs,mV)
+        if ( iWUE_upper * find_gs_iWUE(min_gs, mV) > 0d0 .and. mV%potential_conductance > mV%minimum_conductance ) then
+             ! Then both proposals indicate that photosynthesis
+             ! would be increased by greater opening of the stomata
+             ! and is therefore water is limiting!
+             mV%stomatal_conductance = mV%potential_conductance
 
-!        if (do_iWUE) then
-            ! Intrinsic WUE optimisation
-            ! Check that the water restricted water range brackets the root solution for the bisection
-            iWUE_upper = find_gs_iWUE(mV%potential_conductance, mV) !; iWUE_lower = find_gs_iWUE(min_gs)
-            if ( iWUE_upper * find_gs_iWUE(min_gs, mV) > 0d0 ) then
-                ! Then both proposals indicate that photosynthesis
-                ! would be increased by greater opening of the stomata
-                ! and is therefore water is limiting!
-                mV%stomatal_conductance = mV%potential_conductance
-                ! Exception being if both are positive - therefore assume
-                ! lowest
-                if (iWUE_upper > 0d0) mV%stomatal_conductance = mV%minimum_conductance
-            else if (mV%potential_conductance < mV%minimum_conductance) then
-                ! If the potential conductance is less than the hardcoded minimum
-                ! assume stomatal conductance is the minimum and move on.
-                mV%stomatal_conductance = mV%minimum_conductance
-            else
+             ! Exception being if both are positive (i.e. gs increment not greater than threshold) - therefore assume
+             ! lowest
+             if (iWUE_upper > 0d0) mV%stomatal_conductance = mV%minimum_conductance
+        else if (mV%potential_conductance < mV%minimum_conductance) then
+             ! If the potential conductance is less than the hardcoded minimum
+             ! assume stomatal conductance is the minimum and move on.
+             mV%stomatal_conductance = mV%minimum_conductance
+        else
 
-                ! In all other cases iterate
-                mV%stomatal_conductance = zbrent('calculate_gs:find_gs_iWUE', &
-                                                 find_gs_iWUE,mV,mV%minimum_conductance,mV%potential_conductance, &
-                                                 tol_gs*mV%lai,mV%iWUE_step*0.10d0)
+             ! In all other cases iterate
+             mV%stomatal_conductance = zbrent('calculate_gs:find_gs_iWUE', &
+                                              find_gs_iWUE,mV,mV%minimum_conductance,mV%potential_conductance, &
+                                              tol_gs*mV%lai,mV%iWUE_step*0.10d0)
 
-            end if
+        end if
 
     else
 
-        ! if no LAI then there can be no stomatal conductance
+        ! If no LAI, no wind, too cold then there can be no stomatal conductance
         mV%potential_conductance = max_gs ; mV%minimum_conductance = vsmall
         mV%stomatal_conductance = vsmall
 

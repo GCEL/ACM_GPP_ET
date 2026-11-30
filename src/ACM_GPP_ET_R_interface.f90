@@ -151,6 +151,8 @@ subroutine racmgppet(output_dim,met,pars &
      out_var1(i,1:nodays,31) = DIAGS(1:nodays,13)  ! Canopy leaf area scaling as a function of wind profiles
      out_var1(i,1:nodays,32) = DIAGS(1:nodays,14)  ! Total hydraulic flow from roots to canopy (mmolH2O.m-2.s-1)
      out_var1(i,1:nodays,33) = DIAGS(1:nodays,15)  ! Daily mean leaf water potential (MPa)
+     out_var1(i,1:nodays,34:36) = DIAGS(1:nodays,16:18) ! Volumetric water content of each dynamic soil layer (m3/m3)
+     out_var1(i,1:nodays,37:39) = DIAGS(1:nodays,19:21) ! Soil water potential (MPa)
 
      !
      ! Calculate long-term mean of out_var1

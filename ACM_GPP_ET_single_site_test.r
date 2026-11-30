@@ -103,7 +103,7 @@ for (n in seq(1, length(files_to_do))) {
         met[,5] = 400          # CO2 ppm
     } # CO2 present?
     met[,6] = drivers$doy      # day of year
-    met[,7] = drivers$rainfall_mmday / (24*60*60)  # rainfall (kg.m-2.day-1 -> kg.m-2.s-1)
+    met[,7] = 0.25*drivers$rainfall_mmday / (24*60*60)  # rainfall (kg.m-2.day-1 -> kg.m-2.s-1)
     if (length(which(names(drivers) == "avg_T_oC")) > 0) {
         # if local average temperature data available use it...
         met[,8] = drivers$avg_T_oC # avg temperature (oC)
@@ -123,14 +123,14 @@ for (n in seq(1, length(files_to_do))) {
     ###
     ## Extract biophysical drivers
     
-    met[,11] = pmax(1,drivers$lai) # LAI (m2/m2)
+    met[,11] = 3 # pmax(1,drivers$lai) # LAI (m2/m2)
     if (length(which(names(drivers) == "roots")) > 0) {
         # if local average temperature data available use it...
         met[,12] = drivers$root # root C stocks (gC/m2)
     } else {
         # ...if not then assume 1:1 fine root to foliar mass. 
         # NOTE: 80 gC/m2 is global mean leaf carbon per unit leaf area
-        met[,12] = pmax(80,drivers$lai*80) # root C stocks
+        met[,12] = 80#pmax(80,drivers$lai*80) # root C stocks
     }
 
     # Some biogeochemical / biogeophysical parameters
@@ -168,6 +168,8 @@ for (n in seq(1, length(files_to_do))) {
     output = tmp$out_var1        ; output = array(output, dim=c(nos_iter,(dim(met)[1]),output_dim))
     output_mean = tmp$out_var2   ; output_mean = array(output_mean, dim=c(nos_iter,output_dim))
     output_annual = tmp$out_var3 ; output_annual = array(output_annual, dim=c(nos_iter,nos_years,output_dim))          
+    # Unload the current dalec shared object
+    dyn.unload(paste("./acm_gpp_et.so", sep=""))
     rm(tmp) ; gc()
 
     # assign outputs to out final grids
@@ -184,17 +186,22 @@ save(states_all, file="./outputs/ACM_GPP_ET_test_output.RData")
 ###
 ## Generate simple plots for the first two sites
 
-par(mfrow=c(3,6), mar = c(4,4,3,1), omi=c(0.1,0.1,0.1,0.1))
+par(mfrow=c(5,5), mar = c(4,4,3,1), omi=c(0.1,0.1,0.1,0.1))
 plot(states_all$lai_m2m2[1,1,]~seq(1,length(drivers$doy)), ylab="LAI", xlab="Day of simulation")
 plot(states_all$roots_gCm2[1,1,]~seq(1,length(drivers$doy)), ylab="Fine root C", xlab="Day of simulation")
 plot(states_all$RootDepth_m[1,1,]~seq(1,length(drivers$doy)), ylab="Rooting Depth (m)", xlab="Day of simulation")
 plot(states_all$SurfWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Top soil water (mm)", xlab="Day of simulation")
 plot(states_all$MidWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Mid soil water (mm)", xlab="Day of simulation")
-#plot(states_all$DeepWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Deep soil water (mm)", xlab="Day of simulation")
+plot(states_all$DeepWater_kgH2Om2[1,1,]~seq(1,length(drivers$doy)), ylab="Deep soil water (mm)", xlab="Day of simulation")
+plot(states_all$SurfWater_m3m3[1,1,]~seq(1,length(drivers$doy)), ylab="Top soil water (m3m3)", xlab="Day of simulation")
+plot(states_all$MidWater_m3m3[1,1,]~seq(1,length(drivers$doy)), ylab="Mid soil water (m3m3)", xlab="Day of simulation")
 plot(states_all$gpp_gCm2day[1,1,]~seq(1,length(drivers$doy)), ylab="GPP", xlab="Day of simulation")
-#plot(states_all$ET_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Evapotranspiration", xlab="Day of simulation")
+plot(states_all$ET_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Evapotranspiration", xlab="Day of simulation")
 plot(states_all$Etrans_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Transpiration", xlab="Day of simulation")
 plot(states_all$Esoil_kgH2Om2day[1,1,]~seq(1,length(drivers$doy)), ylab="Soil evaporation", xlab="Day of simulation")
+plot(states_all$SurfSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Surf Soil Water Potential (MPa)", xlab="Day of simulation")
+plot(states_all$MidSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Mid Soil Water Potential (MPa)", xlab="Day of simulation")
+plot(states_all$DeepSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Deep Soil Water Potential (MPa)", xlab="Day of simulation")
 plot(states_all$wSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Uptake Weighted Soil Water Potential (MPa)", xlab="Day of simulation")
 plot(states_all$rSWP_MPa[1,1,]~seq(1,length(drivers$doy)), ylab="Root Weighted Soil Water Potential (MPa)", xlab="Day of simulation")
 plot(states_all$canopy_water_supply_mmolH2Om2s[1,1,]~seq(1,length(drivers$doy)), ylab="Water supply to canopy (mmolH2Om2s)", xlab="Day of simulation")

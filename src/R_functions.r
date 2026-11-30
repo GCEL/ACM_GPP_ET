@@ -33,7 +33,7 @@
 library(compiler)
 
 # Set default parameters for the model dimension
-output_dim = 33 ; nofluxes = 13 ; nodiags = 15 ; nopools = 3 ; nopars = 5
+output_dim = 39 ; nofluxes = 13 ; nodiags = 21 ; nopools = 3 ; nopars = 5
 
 # Function to create a list object to hold all outputs
 create_output_list<-function(nos_files,nos_steps,nos_years,nos_iter) {
@@ -141,7 +141,25 @@ create_output_list<-function(nos_files,nos_steps,nos_years,nos_iter) {
                    mean_annual_canopy_water_supply_mmolH2Om2s = array(NA, dim=c(nos_files,nos_iter,nos_years)),   
                    LWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
                    mean_LWP_MPa = array(NA, dim=c(nos_files,nos_iter)),
-                   mean_annual_LWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_years)) )
+                   mean_annual_LWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_years)),
+                   SurfWater_m3m3 = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
+                   mean_SurfWater_m3m3 = array(NA, dim=c(nos_files,nos_iter)),
+                   mean_annual_SurfWater_m3m3 = array(NA, dim=c(nos_files,nos_iter,nos_years)),   
+                   MidWater_m3m3 = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
+                   mean_MidWater_m3m3 = array(NA, dim=c(nos_files,nos_iter)),
+                   mean_annual_MidWater_m3m3 = array(NA, dim=c(nos_files,nos_iter,nos_years)),   
+                   DeepWater_m3m3 = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
+                   mean_DeepWater_m3m3 = array(NA, dim=c(nos_files,nos_iter)),
+                   mean_annual_DeepWater_m3m3 = array(NA, dim=c(nos_files,nos_iter,nos_years)), 
+                   SurfSWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
+                   mean_SurfSWP_MPa = array(NA, dim=c(nos_files,nos_iter)),
+                   mean_annual_SurfSWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_years)),   
+                   MidSWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
+                   mean_MidSWP_MPa = array(NA, dim=c(nos_files,nos_iter)),
+                   mean_annual_MidSWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_years)),   
+                   DeepSWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_steps)),
+                   mean_DeepSWP_MPa = array(NA, dim=c(nos_files,nos_iter)),
+                   mean_annual_DeepSWP_MPa = array(NA, dim=c(nos_files,nos_iter,nos_years)))
 
   # Return prepared object
   return(states_all)
@@ -255,6 +273,24 @@ load_output_list<-function(f,states_all,output,output_mean,output_annual) {
    states_all$LWP_MPa[f,,] = output[,,33]
    states_all$mean_LWP_MPa[f,] = output_mean[,33]
    states_all$mean_annual_LWP_MPa[f,,] = output_annual[,,33]
+   states_all$SurfWater_m3m3[f,,] = output[,,34]
+   states_all$mean_SurfWater_m3m3[f,] = output_mean[,34]
+   states_all$mean_annual_SurfWater_m3m3[f,,] = output_annual[,,34] 
+   states_all$MidWater_m3m3[f,,] = output[,,35]
+   states_all$mean_MidWater_m3m3[f,] = output_mean[,35]
+   states_all$mean_annual_MidWater_m3m3[f,,] = output_annual[,,35]
+   states_all$DeepWater_m3m3[f,,] = output[,,36]
+   states_all$mean_DeepWater_m3m3[f,] = output_mean[,36] 
+   states_all$mean_annual_DeepWater_m3m3[f,,] = output_annual[,,36]
+   states_all$SurfSWP_MPa[f,,] = output[,,37]
+   states_all$mean_SurfSWP_MPa[f,] = output_mean[,37]
+   states_all$mean_annual_SurfSWP_MPa[f,,] = output_annual[,,37]
+   states_all$MidSWP_MPa[f,,] = output[,,38]
+   states_all$mean_MidSWP_MPa[f,] = output_mean[,38]
+   states_all$mean_annual_MidSWP_MPa[f,,] = output_annual[,,38]
+   states_all$DeepSWP_MPa[f,,] = output[,,39] 
+   states_all$mean_DeepSWP_MPa[f,] = output_mean[,39] 
+   states_all$mean_annual_DeepSWP_MPa[f,,] = output_annual[,,39]
 
    # Return the updated output object
    return(states_all)
