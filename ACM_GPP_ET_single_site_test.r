@@ -103,7 +103,7 @@ for (n in seq(1, length(files_to_do))) {
         met[,5] = 400          # CO2 ppm
     } # CO2 present?
     met[,6] = drivers$doy      # day of year
-    met[,7] = 0.25*drivers$rainfall_mmday / (24*60*60)  # rainfall (kg.m-2.day-1 -> kg.m-2.s-1)
+    met[,7] = drivers$rainfall_mmday / (24*60*60)  # rainfall (kg.m-2.day-1 -> kg.m-2.s-1)
     if (length(which(names(drivers) == "avg_T_oC")) > 0) {
         # if local average temperature data available use it...
         met[,8] = drivers$avg_T_oC # avg temperature (oC)
@@ -123,14 +123,14 @@ for (n in seq(1, length(files_to_do))) {
     ###
     ## Extract biophysical drivers
     
-    met[,11] = 3 # pmax(1,drivers$lai) # LAI (m2/m2)
+    met[,11] = pmax(1,drivers$lai) # LAI (m2/m2)
     if (length(which(names(drivers) == "roots")) > 0) {
         # if local average temperature data available use it...
         met[,12] = drivers$root # root C stocks (gC/m2)
     } else {
         # ...if not then assume 1:1 fine root to foliar mass. 
         # NOTE: 80 gC/m2 is global mean leaf carbon per unit leaf area
-        met[,12] = 80#pmax(80,drivers$lai*80) # root C stocks
+        met[,12] = pmax(80,drivers$lai*80) # root C stocks
     }
 
     # Some biogeochemical / biogeophysical parameters
